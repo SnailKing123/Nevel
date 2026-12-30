@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths:
       - "RimTouchTrackpadBridge/**"
+      - "global.json"
       - ".github/workflows/build-mod.yml"
   workflow_dispatch:
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimTouch Trackpad Bridge</name>
+  <author>SnailKing123</author>
+  <packageId>SnailKing123.RimTouchTrackpadBridge</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>
+    Experimental Windows 11 Precision Touchpad support for RimWorld 1.7.
+    Two-finger movement pans the map, pinch gestures zoom, and a short inertia
+    effect continues the pan after the fingers are lifted.
+  </description>
+</ModMetaData>

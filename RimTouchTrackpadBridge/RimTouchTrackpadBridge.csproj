@@ -4,6 +4,7 @@
     <AssemblyName>RimTouchTrackpadBridge</AssemblyName>
     <RootNamespace>RimTouchTrackpadBridge</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>

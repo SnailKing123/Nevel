@@ -1,0 +1,54 @@
+name: Build RimTouch Trackpad Bridge
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "RimTouchTrackpadBridge/**"
+      - ".github/workflows/build-mod.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build RimWorld 1.7 mod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore RimTouchTrackpadBridge/RimTouchTrackpadBridge.csproj
+
+      - name: Build mod
+        run: dotnet build RimTouchTrackpadBridge/RimTouchTrackpadBridge.csproj --configuration Release --no-restore --nologo
+
+      - name: Assemble installable mod folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          PROJECT="RimTouchTrackpadBridge"
+          OUT="dist/RimTouchTrackpadBridge"
+          DLL="$PROJECT/bin/Release/net10.0/RimTouchTrackpadBridge.dll"
+          test -s "$DLL"
+          mkdir -p "$OUT/Assemblies"
+          cp "$DLL" "$OUT/Assemblies/"
+          cp "$PROJECT/About.xml" "$OUT/"
+          cp "$PROJECT/README.md" "$OUT/"
+          (cd dist && zip -qr ../RimTouchTrackpadBridge-RimWorld-1.7.zip RimTouchTrackpadBridge)
+          unzip -l RimTouchTrackpadBridge-RimWorld-1.7.zip
+
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: RimTouchTrackpadBridge-RimWorld-1.7
+          path: RimTouchTrackpadBridge-RimWorld-1.7.zip
+          if-no-files-found: error
+          retention-days: 30

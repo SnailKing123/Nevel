@@ -70,6 +70,8 @@ namespace RimTouchTrackpadBridge
 
         private bool _loggedPointer;
         private bool _loggedTwoFinger;
+        private int _pointerDiagnosticCount;
+        private int _wheelDiagnosticCount;
 
         private void Awake()
         {
@@ -138,7 +140,8 @@ namespace RimTouchTrackpadBridge
                 _hwnd = hwnd;
                 _oldWndProc = previous;
                 _attached = true;
-                Log.Message("[RimTouch Trackpad Bridge] Attached to the RimWorld window and registered for Precision Touchpad input.");
+                Log.Message("[RimTouch Trackpad Bridge] Attached to the RimWorld window hwnd=0x" +
+                    hwnd.ToInt64().ToString("X") + "; registered for Precision Touchpad input.");
             }
             catch (Exception ex)
             {
@@ -162,8 +165,28 @@ namespace RimTouchTrackpadBridge
                 }
                 else if (message == WM_POINTERDOWN || message == WM_POINTERUPDATE || message == WM_POINTERUP)
                 {
+                    if (_pointerDiagnosticCount < 32)
+                    {
+                        uint diagnosticId = unchecked((uint)(wParam.ToInt64() & 0xFFFF));
+                        uint diagnosticType = 0;
+                        bool diagnosticOk = GetPointerType(diagnosticId, out diagnosticType);
+                        _pointerDiagnosticCount++;
+                        Log.Message("[RimTouch Trackpad Bridge] Raw WM_POINTER message=" + message +
+                            " id=" + diagnosticId + " GetPointerType=" + diagnosticOk +
+                            " type=" + diagnosticType + " hwnd=" + hwnd.ToInt64().ToString("X"));
+                    }
+
                     if (HandleTouchpadPointer(message, wParam))
                         return IntPtr.Zero;
+                }
+                else if (message == WM_MOUSEWHEEL)
+                {
+                    if (_wheelDiagnosticCount < 16)
+                    {
+                        int wheelDelta = unchecked((short)((wParam.ToInt64() >> 16) & 0xFFFF));
+                        _wheelDiagnosticCount++;
+                        Log.Message("[RimTouch Trackpad Bridge] Raw WM_MOUSEWHEEL delta=" + wheelDelta);
+                    }
                 }
                 else if (message == WM_NCDESTROY)
                 {
